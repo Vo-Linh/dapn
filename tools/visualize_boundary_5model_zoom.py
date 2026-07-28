@@ -383,9 +383,11 @@ def parse_args():
                    help='Force remap on all models (overrides per-model default)')
     p.add_argument('--bd-threshold', type=float, default=0.2,
                    help='Threshold for binarizing boundary maps in the agreement column')
-    p.add_argument('--bd-dilate', type=int, default=1,
-                   help='Dilate GT/baseline/+DAPCN boundaries by N px EQUALLY '
-                        '(print legibility; 0 = raw 1-px label edge)')
+    p.add_argument('--bd-dilate', type=int, default=0,
+                   help='Dilate GT/baseline/+DAPCN boundaries by N px EQUALLY. '
+                        'Default 0 = raw 1-px label edge. Do NOT raise it for '
+                        'road/ribbon figures: 1 px closes the black interior of '
+                        'every road narrower than 5 px, for the GT too.')
     p.add_argument('--ignore-index', type=int, default=255)
     p.add_argument('--models-json', default=None,
                    help='Optional JSON file overriding the default MODELS registry')
@@ -592,10 +594,12 @@ def main():
         fig.text(0.018, 0.25, 'Segmentation', rotation=90, fontsize=13,
                  fontweight='bold', va='center')
 
+        thickness = ('raw 1-px label edges, no dilation' if args.bd_dilate == 0
+                     else f'dilated {args.bd_dilate}px for legibility')
         fig.suptitle(
             f"{stem}  —  UNetFormer baseline vs +DAPCN.  "
             f"GT boundary = label-edge map; all three boundaries extracted "
-            f"identically (dilated {args.bd_dilate}px for legibility).",
+            f"identically ({thickness}).",
             fontsize=13, fontweight='bold', y=0.965)
 
         plt.subplots_adjust(left=0.03, right=0.995, top=0.88, bottom=0.06,

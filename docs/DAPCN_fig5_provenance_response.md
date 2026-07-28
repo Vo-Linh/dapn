@@ -89,10 +89,11 @@ hơn: trên toàn val, tổng pixel biên là baseline 96.73M, +DAPCN 99.72M, GT
 — tức DAPCN chỉ nhiều hơn baseline 3.1%, và **precision của DAPCN vẫn cao hơn**
 (87.14% vs 85.69%), nghĩa là các cạnh thêm ra chủ yếu là cạnh đúng, không phải nhiễu.
 
-Về chuyện "GT quá mảnh": đã thêm `--bd-dilate` (mặc định 1 px), **áp dụng giống
-hệt nhau cho cả GT, baseline và +DAPCN** — chỉ để dễ nhìn khi in, không tạo lợi
-thế cho model nào. Điều này ghi rõ trong tiêu đề hình. Đặt `--bd-dilate 0` để
-lấy lại nét 1 px thô.
+Về chuyện "GT quá mảnh": có `--bd-dilate` để làm dày biên cho dễ nhìn khi in,
+**áp dụng giống hệt nhau cho cả GT, baseline và +DAPCN** nên không tạo lợi thế
+cho model nào. Nhưng **mặc định để 0** và Fig.5 render ở 0: giãn 1 px sẽ bịt mất
+khe đen của mọi con đường hẹp dưới 5 px (xem §Vấn đề 3b) — cái giá đó lớn hơn
+lợi ích dễ nhìn. Muốn đường mảnh dễ thấy thì **zoom**, đừng làm dày.
 
 ---
 
@@ -196,7 +197,7 @@ vấn đề model.
 Đo trên 400 ảnh val, tỉ lệ pixel lòng đường **giữ được màu đen** (không bị đánh
 dấu là biên), chia theo bề rộng con đường:
 
-**`--bd-dilate 1` (mặc định hiện tại, dùng cho hình Fig.5)**
+**`--bd-dilate 1` (cấu hình cũ — đã bỏ)**
 
 | bề rộng (px) | 0–3 | 3–5 | 5–8 | 8–12 | >12 |
 |---|---|---|---|---|---|
@@ -204,7 +205,7 @@ dấu là biên), chia theo bề rộng con đường:
 | baseline | **0.0** | **0.0** | 100 | 100 | 100 |
 | +DAPCN | **0.0** | **0.0** | 100 | 100 | 100 |
 
-**`--bd-dilate 0` (biên 1 px thô)**
+**`--bd-dilate 0` (mặc định hiện tại — Fig.5 đã render lại ở chế độ này)**
 
 | bề rộng (px) | 0–3 | 3–5 | 5–8 | 8–12 | >12 |
 |---|---|---|---|---|---|
@@ -252,9 +253,14 @@ Kết quả: `~/Downloads/dapcn_fig5/roadzoom64/`. Ở `chicago_26_roadzoom.png`
 (đúng ca làn hẹp song song) **cả GT lẫn baseline lẫn +DAPCN đều hiện rõ
 trắng │ đen │ trắng.**
 
-> Giữ Fig.5 chính ở `--bd-dilate 1` như đang có (tiêu đề hình đã ghi rõ, và ở đó
-> lập luận là provenance nên khe đen không liên quan). Chỉ hình ribbon mới cần
-> `--bd-dilate 0`. Hai thư mục, hai cấu hình, đừng đổi mặc định.
+> **Mặc định `--bd-dilate` đã đổi thành 0 và Fig.5 đã render lại toàn bộ ở chế
+> độ này**, nên chỉ còn một cấu hình duy nhất cho mọi hình. Tiêu đề hình tự đổi
+> thành *"raw 1-px label edges, no dilation"*.
+>
+> Hệ quả cần biết: các con số trên hình được tính lại ở ngưỡng khớp chặt hơn nên
+> **khác bản dilate 1**. Ví dụ `chicago_26`: `+DAPCN-only 13.8% | base-only
+> 12.5%` và `fix 5.4% (644 regions) | break 5.0%`. Trích số nào thì lấy từ hình
+> hiện tại, đừng lấy từ bản cũ.
 
 ### Về việc chọn ảnh
 
@@ -282,12 +288,12 @@ không phải chọn ảnh cho đẹp.
 ssh aws_temp
 cd /home/ubuntu/SatelliteImageSegSupevised && source .venv/bin/activate
 
-# Hình Fig. 5
+# Hình Fig. 5  (--bd-dilate mặc định = 0, biên 1 px thô)
 python tools/visualize_boundary_5model_zoom.py \
   --img-dir /home/ubuntu/data/OpenEarthMap/OpenEarthMap_flat/images/val \
   --ann-dir /home/ubuntu/data/OpenEarthMap/OpenEarthMap_flat/annotations/val \
   --out-dir work_dirs/qual2_fig5_provenance \
-  --images houston_29 austin_6 vegas_17 chicago_26 aachen_1 aachen_13
+  --images houston_29 austin_6 vegas_17 chicago_26 houston_31 aachen_1 aachen_13
 
 # Số liệu per-class IoU + boundary F1 toàn val
 python tools/eval_road.py
