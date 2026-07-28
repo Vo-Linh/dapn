@@ -601,12 +601,9 @@ def main():
         plt.subplots_adjust(left=0.03, right=0.995, top=0.88, bottom=0.06,
                             wspace=0.07, hspace=0.30)
 
-        # Arrow Label -> GT boundary: the extraction step, drawn explicitly.
-        from matplotlib.patches import ConnectionPatch
-        fig.add_artist(ConnectionPatch(
-            xyA=(1.04, 0.5), coordsA=axes[0, 1].transAxes,
-            xyB=(-0.04, 0.5), coordsB=axes[0, 2].transAxes,
-            arrowstyle='-|>', mutation_scale=26, lw=2.5, color='red', zorder=5))
+        # ponytail: the extraction step is carried by the red col-2 title
+        # ("<- label-edge extraction"). A ConnectionPatch across the 0.07
+        # wspace gap renders half-clipped, which reads as a bug in print.
         fig.savefig(osp.join(args.out_dir, f'{stem}.png'),
                     dpi=150, bbox_inches='tight')
         plt.close(fig)

@@ -35,7 +35,7 @@ Layout đổi từ 2×5 → **2×6**, chèn cột **GT Label** vào giữa Image
 
 Ba thứ trả lời câu hỏi, theo thứ tự sức thuyết phục tăng dần:
 
-1. **Cột Label nằm ngay cạnh GT Boundary**, có mũi tên đỏ + tiêu đề
+1. **Cột Label nằm ngay cạnh GT Boundary**, tiêu đề cột GT Boundary in đỏ:
    *"← label-edge extraction — GT Boundary = ∂(Label), NOT from the RGB"*.
 2. **Panel `GT Boundary ⊕ Label`** (row 2, col 2) — biên trắng vẽ đè lên bản đồ
    nhãn. Đây là bằng chứng mạnh nhất: **mọi đường trắng đều bám đúng cạnh một
@@ -65,10 +65,12 @@ với hình cũ.
 | So sánh | Không công bằng | Cùng một toán tử, cùng loại input |
 
 Hai bên đo bằng hai cách khác nhau nên biên dự đoán bị dày giả tạo, và thống kê
-boundary agreement bị thổi phồng thành `+DAPCN-only 70.1% | base-only 0.3%`.
-Sau khi sửa: `+DAPCN-only 19.5% | base-only 8.3%` — hợp lý và so sánh được.
+boundary agreement bị thổi phồng: trên `aachen_1` nó ra
+`+DAPCN-only 70.1% | base-only 0.3%`. Sau khi sửa, vẫn trên `aachen_1`:
+`19.5% | 8.3%` (`--bd-dilate 0`). Các con số này là **theo từng ảnh**, không
+phải toàn tập — số toàn val là boundary F1 ở §Vấn đề 3.
 
-### Kiểm chứng độ dày (mean horizontal run-length, px)
+### Kiểm chứng độ dày (mean horizontal run-length, px, `--bd-dilate 0`)
 
 | Ảnh | GT | baseline | +DAPCN |
 |---|---|---|---|
@@ -124,9 +126,15 @@ lấy lại nét 1 px thô.
 **DAPCN tốt hơn baseline trên lớp road (+1.48 IoU) và trên biên nói chung
 (+1.94 F1).** Không có bằng chứng nào cho thấy DAPCN làm mất ribbon của đường.
 
-Trực quan: xem `panels/aachen_1/3_*` vs `4_*` — GT vẽ đường thành **hai nét song
-song** (polygon đường có hai mép); **baseline gộp thành một nét**, còn **+DAPCN
-giữ được hai nét** đúng như GT.
+Đáng chú ý nhất là **recall biên: 85.98 → 88.42**. Recall thấp nghĩa là pixel
+biên GT không được model nào phủ — tức là **nét biên bị đứt đoạn**. DAPCN có
+recall cao hơn, tức đứt ít hơn.
+
+Trực quan, đúng như vậy: `panels/houston_29/3_*` vs `4_*` (tile 38% road) — dải
+xa lộ ngang giữa ảnh ở **baseline bị vỡ thành các đoạn gạch ngắn có khe hở**,
+còn ở **+DAPCN là các nét liền kéo hết chiều ngang ảnh**. Trong cột Boundary
+Agreement của `houston_29.png`, phần này hiện lên thành vệt **xanh lá dài**
+(= chỉ +DAPCN phục hồi được).
 
 ### Về việc chọn ảnh
 
@@ -186,5 +194,24 @@ tiện ghép layout tuỳ ý trong LaTeX.
    chính thức trước khi in legend tên lớp.
 
 3. **Số liệu ở đây theo protocol nội bộ** (9 lớp *bao gồm* class 0 "unknown",
-   inference toàn ảnh 512×512). Không so trực tiếp được với số OEM 8 lớp đã
-   công bố — cần ghi rõ nếu trích dẫn cạnh nhau.
+   inference toàn ảnh 512×512, tập **val** 4447 ảnh). Không so trực tiếp được
+   với số OEM 8 lớp đã công bố — cần ghi rõ nếu trích dẫn cạnh nhau.
+
+4. **Cần đối chiếu với bảng số trong bản thảo.** Số đo được ở đây khớp với
+   `best_mIoU` trong training log:
+
+   | | log `best_mIoU` | đo lại ở đây |
+   |---|---|---|
+   | baseline | 66.35 | 66.22 |
+   | +DAPCN | 70.64 | 70.35 |
+
+   (lệch 0.13 / 0.29 do log dùng test pipeline của config, còn script này resize
+   toàn ảnh về 512×512 — chấp nhận được.)
+
+   Nhưng `docs/section_4_7_quantitative_research_draft.md` (Table §4.7.2) ghi
+   **58.42 → 64.13**. Delta thì gần nhau (+5.71 so với +4.13/+4.29) nhưng **giá
+   trị tuyệt đối lệch ~8 điểm**. Bản thảo ghi là đo trên "OEM test, 2000 tiles"
+   nên có thể do khác split; tuy nhiên §4.7 đã từng được đánh dấu là số **chưa
+   được đo thật**. Phải xác định bảng nào là bảng chuẩn **trước khi** hình này
+   và bảng đó cùng xuất hiện trong paper — nếu không sẽ có hai bộ số cho cùng
+   một cặp checkpoint.
