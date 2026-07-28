@@ -183,6 +183,79 @@ Lưu ý tiêu chí cắt crop: chọn theo **mật độ biên giáp đường**
 tích đường. Chọn theo diện tích sẽ rơi vào giữa lòng đường — nơi không có biên
 nào cả (thấy rõ ở `vegas_17`, crop 93% road nhưng gần như trống trơn).
 
+---
+
+## Vấn đề 3b — làm sao hiển thị đường hẹp thành **trắng │ đen │ trắng**
+
+Đây mới đúng là câu hỏi: con đường hẹp thì hai nét biên hai bên (trắng) và phần
+lòng đường ở giữa (đen) phải nhìn thấy được. Đây là **vấn đề render**, không phải
+vấn đề model.
+
+### Thủ phạm chính là `--bd-dilate 1` — chính tham số tôi thêm vào lần trước
+
+Đo trên 400 ảnh val, tỉ lệ pixel lòng đường **giữ được màu đen** (không bị đánh
+dấu là biên), chia theo bề rộng con đường:
+
+**`--bd-dilate 1` (mặc định hiện tại, dùng cho hình Fig.5)**
+
+| bề rộng (px) | 0–3 | 3–5 | 5–8 | 8–12 | >12 |
+|---|---|---|---|---|---|
+| GT | **0.0** | **0.0** | 100 | 100 | 100 |
+| baseline | **0.0** | **0.0** | 100 | 100 | 100 |
+| +DAPCN | **0.0** | **0.0** | 100 | 100 | 100 |
+
+**`--bd-dilate 0` (biên 1 px thô)**
+
+| bề rộng (px) | 0–3 | 3–5 | 5–8 | 8–12 | >12 |
+|---|---|---|---|---|---|
+| GT | 27.3 | **100** | 100 | 100 | 100 |
+| baseline | **13.7** | **100** | 100 | 100 | 100 |
+| +DAPCN | **13.7** | **100** | 100 | 100 | 100 |
+
+Ba kết luận:
+
+1. **Giãn 1 px xoá sạch khe đen của mọi con đường hẹp dưới 5 px — kể cả GT
+   (0.0%).** Nên **không hình nào hiện tại có thể cho ra cảnh "GT có khe, DAPCN
+   không"**. Cảnh đó chỉ tồn tại ở hình cũ, nơi GT là nét 1 px còn model là dải
+   Sobel dày — vẫn đúng cái bug đã sửa.
+2. Ở `--bd-dilate 0`, **đường rộng ≥3 px thì cả GT, baseline và +DAPCN đều giữ
+   100% khe đen.** Không cần làm gì thêm.
+3. Ở dải <3 px, **baseline và +DAPCN bằng nhau đúng bằng nhau: 13.7% = 13.7%.**
+   Không có khiếm khuyết nào riêng của DAPCN. (Đừng trích cặp `GT 27.3` vs
+   `model 13.7` như một phép so sánh sạch — hàng GT tính bề rộng trên vùng road
+   của GT, hàng model tính trên vùng road **model dự đoán**, nên mẫu số khác
+   nhau. Con số đáng nói là 13.7 = 13.7.)
+
+### Giới hạn vật lý, không render được
+
+Đường **dưới 3 px thì về mặt cấu trúc không thể có khe**: theo định nghĩa của
+`compute_boundary_gt`, một con đường rộng 2 px gồm đúng hai pixel biên nằm sát
+nhau — **không còn pixel lòng đường nào để tô đen**. Không cách render nào tạo
+ra được. Ở độ phân giải gốc 1000×1000 thì cùng con đường đó rộng gấp đôi, nên
+tỉ lệ pixel đường rơi vào vùng "bất khả thi" này giảm còn khoảng một nửa
+(29.6% → 15.2% pixel đường), nhưng không biến mất.
+
+### Cách render đúng
+
+```bash
+# 1. Sinh panel với biên 1 px THÔ (bắt buộc — giãn là mất khe)
+python tools/visualize_boundary_5model_zoom.py ... --bd-dilate 0 \
+  --out-dir work_dirs/qual2_roadzoom --images houston_31 chicago_26
+
+# 2. Zoom 10x vào crop 64 px có mật độ biên-giáp-đường cao nhất
+python tools/zoom_road_crop.py --panels-dir work_dirs/qual2_roadzoom/panels \
+  --ann-dir .../annotations/val --out-dir work_dirs/qual2_roadzoom/zoom64 \
+  --crop 64 --zoom 10
+```
+
+Kết quả: `~/Downloads/dapcn_fig5/roadzoom64/`. Ở `chicago_26_roadzoom.png`
+(đúng ca làn hẹp song song) **cả GT lẫn baseline lẫn +DAPCN đều hiện rõ
+trắng │ đen │ trắng.**
+
+> Giữ Fig.5 chính ở `--bd-dilate 1` như đang có (tiêu đề hình đã ghi rõ, và ở đó
+> lập luận là provenance nên khe đen không liên quan). Chỉ hình ribbon mới cần
+> `--bd-dilate 0`. Hai thư mục, hai cấu hình, đừng đổi mặc định.
+
 ### Về việc chọn ảnh
 
 `aachen_1` có 73.63% agriculture và chỉ **0.39% road** — về mặt cấu trúc nó
