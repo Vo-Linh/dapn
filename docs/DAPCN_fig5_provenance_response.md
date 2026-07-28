@@ -123,18 +123,65 @@ lấy lại nét 1 px thô.
 | baseline | 85.69 | 85.98 | 85.84 |
 | +DAPCN | **87.14** | **88.42** | **87.78** |
 
-**DAPCN tốt hơn baseline trên lớp road (+1.48 IoU) và trên biên nói chung
-(+1.94 F1).** Không có bằng chứng nào cho thấy DAPCN làm mất ribbon của đường.
+### Nhưng IoU tổng KHÔNG đủ để trả lời
 
-Đáng chú ý nhất là **recall biên: 85.98 → 88.42**. Recall thấp nghĩa là pixel
-biên GT không được model nào phủ — tức là **nét biên bị đứt đoạn**. DAPCN có
-recall cao hơn, tức đứt ít hơn.
+Nhận định của anh nói về **tính liên tục của ribbon**, mà road IoU không đo được
+điều đó: một model hoàn toàn có thể phủ **nhiều** pixel biên đường hơn nhưng lại
+**bẻ chúng thành các đoạn ngắn hơn**. Nên phải đo riêng — `tools/eval_road_ribbon.py`,
+chỉ xét **biên giáp lớp road**, trên **bản đồ biên 1 px thô** (`--bd-dilate 0`;
+nếu giãn 1 px thì chính thao tác giãn sẽ vá các khe 1–2 px và tự tạo ra kết quả
+mình đang muốn kiểm tra):
 
-Trực quan, đúng như vậy: `panels/houston_29/3_*` vs `4_*` (tile 38% road) — dải
-xa lộ ngang giữa ảnh ở **baseline bị vỡ thành các đoạn gạch ngắn có khe hở**,
-còn ở **+DAPCN là các nét liền kéo hết chiều ngang ảnh**. Trong cột Boundary
-Agreement của `houston_29.png`, phần này hiện lên thành vệt **xanh lá dài**
-(= chỉ +DAPCN phục hồi được).
+| | P | R | F1 | **đoạn liền dài nhất** | **số mảnh vỡ /100px** |
+|---|---|---|---|---|---|
+| baseline | 90.75 | 89.99 | 90.37 | 63.88% | 0.404 |
+| **+DAPCN** | **91.42** | **91.83** | **91.62** | **69.92%** | **0.349** |
+
+- *đoạn liền dài nhất*: với mỗi thành phần liên thông của biên đường GT, đoạn
+  được phủ liên tục dài nhất chiếm bao nhiêu % chiều dài. 100% = một nét liền
+  không đứt. **DAPCN cao hơn 6.04 điểm.**
+- *số mảnh vỡ*: số đoạn đứt trên mỗi 100 px biên GT. **DAPCN thấp hơn 13.6%.**
+
+**Cả độ phủ lẫn tính liên tục đều nghiêng về +DAPCN.** Nếu nhận định đúng thì
+baseline phải có `đoạn liền dài nhất` cao hơn và `số mảnh vỡ` thấp hơn — đo ra
+ngược lại.
+
+### Cơ chế: ai nuốt mất dải phân cách?
+
+Hai nét song song của con đường chỉ tồn tại khi model **giữ được dải phân cách /
+vỉa hè** (lớp `developed`) nằm giữa. Nếu model nuốt dải đó thành `road` thì hai
+nét gộp làm một — đó mới là nguyên nhân thật, nằm ở **segmentation**, không phải
+ở khâu trích biên.
+
+| | GT developed → đoán road | GT road → đoán developed |
+|---|---|---|
+| baseline | **6,812,908** px | 6,710,517 px |
+| +DAPCN | **5,816,302** px | 6,739,308 px |
+
+**Baseline nuốt nhiều hơn ~1.0 triệu pixel `developed` vào `road` (−14.6% ở
+DAPCN)** — tức chính baseline mới là bên có xu hướng làm mất dải phân cách và
+gộp hai nét thành một.
+
+### Xem tận mắt
+
+Ở 512×512 thì hai nét biên chỉ rộng 1 px nên in ra là biến mất — đó là lý do ấn
+tượng "DAPCN mất ribbon" tồn tại được. `tools/zoom_road_crop.py` cắt vùng có
+**mật độ biên-giáp-đường cao nhất** rồi phóng to 4× bằng NEAREST:
+`~/Downloads/dapcn_fig5/roadzoom/`.
+
+- `houston_31_roadzoom.png` — lưới đường giữa các khối `developed`: GT là các
+  cặp nét song song; DAPCN bám sát hơn, baseline vặn vẹo và dính cục nhiều hơn.
+- `chicago_26_roadzoom.png` — đúng ca anh mô tả (các làn road/developed song
+  song xen kẽ). Ở crop này hai bên **xấp xỉ nhau**, không bên nào rõ ràng hơn.
+
+Nói thẳng: **từng crop riêng lẻ thì thắng thua qua lại**, có crop nhìn baseline
+mượt hơn. Kết luận chỉ dựa trên số đo toàn bộ 4447 ảnh val, nơi cả 4 chỉ số
+(P, R, đoạn liền, số mảnh vỡ) đều nghiêng về DAPCN. **Không nên lập luận bằng
+một ảnh chọn tay theo cả hai hướng.**
+
+Lưu ý tiêu chí cắt crop: chọn theo **mật độ biên giáp đường**, không phải diện
+tích đường. Chọn theo diện tích sẽ rơi vào giữa lòng đường — nơi không có biên
+nào cả (thấy rõ ở `vegas_17`, crop 93% road nhưng gần như trống trơn).
 
 ### Về việc chọn ảnh
 
@@ -169,8 +216,19 @@ python tools/visualize_boundary_5model_zoom.py \
   --out-dir work_dirs/qual2_fig5_provenance \
   --images houston_29 austin_6 vegas_17 chicago_26 aachen_1 aachen_13
 
-# Số liệu per-class IoU + boundary F1
+# Số liệu per-class IoU + boundary F1 toàn val
 python tools/eval_road.py
+
+# Kiểm tra riêng ribbon con đường (độ phủ + tính liên tục + cơ chế)
+python tools/eval_road_ribbon.py
+
+# Ảnh zoom để xem tận mắt — panel phải sinh ở --bd-dilate 0
+python tools/visualize_boundary_5model_zoom.py ... --bd-dilate 0 \
+  --out-dir work_dirs/qual2_roadzoom --images houston_31 chicago_26 austin_6
+python tools/zoom_road_crop.py \
+  --panels-dir work_dirs/qual2_roadzoom/panels \
+  --ann-dir /home/ubuntu/data/OpenEarthMap/OpenEarthMap_flat/annotations/val \
+  --out-dir work_dirs/qual2_roadzoom/zoom
 ```
 
 Mỗi ảnh còn được xuất thành từng panel riêng trong `panels/<stem>/` (11 file),
