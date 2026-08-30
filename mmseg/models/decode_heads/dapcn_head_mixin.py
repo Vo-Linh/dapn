@@ -376,7 +376,7 @@ class DAPCNHeadMixin:
             dict: Loss dictionary with 'loss_dapg' and component keys.
         """
         losses = {}
-        B, C, Hf, Wf = da_feat.shape
+        _, C, _, _ = da_feat.shape
 
         if torch.isnan(da_feat).any() or torch.isinf(da_feat).any():
             # Defensive: return zero loss instead of crashing so training

@@ -1,0 +1,36 @@
+cff-version: 1.2.0
+title: "Regularising the Segmentation Feature Manifold: Unsupervised Anchor Learning for Very-High-Resolution Remote Sensing"
+message: "If you use this software, please cite it using the metadata from this file."
+type: software
+authors:
+  - family-names: Luong
+    given-names: Cu
+  - family-names: Vo
+    given-names: Van-Linh
+  - family-names: Phan
+    given-names: Van-Ca
+  - family-names: Truong
+    given-names: Ngoc-Son
+  - family-names: Phan
+    given-names: Hoc
+  - family-names: Nguyen
+    given-names: Manh-Hung
+repository-code: "https://github.com/linh-vo/dapn"
+license: MIT
+preferred-citation:
+  type: article
+  title: "Regularising the Segmentation Feature Manifold: Unsupervised Anchor Learning for Very-High-Resolution Remote Sensing"
+  authors:
+    - family-names: Luong
+      given-names: Cu
+    - family-names: Vo
+      given-names: Van-Linh
+    - family-names: Phan
+      given-names: Van-Ca
+    - family-names: Truong
+      given-names: Ngoc-Son
+    - family-names: Phan
+      given-names: Hoc
+    - family-names: Nguyen
+      given-names: Manh-Hung
+  year: 2026

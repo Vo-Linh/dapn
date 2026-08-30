@@ -24,8 +24,8 @@ share/python-wheels/
 MANIFEST
 
 # Virtual environments
-.venv
-.venv-blackwell
+.venv/
+.venv-*/
 venv/
 ENV/
 env/
@@ -57,7 +57,7 @@ data/
 *.npy
 *.npz
 
-# Logs and logs
+# Logs
 *.log
 logs/
 log/
@@ -71,6 +71,8 @@ wandb/
 *.swp
 *.swo
 *~
+
+# macOS
 .DS_Store
 
 # Jupyter
@@ -113,3 +115,15 @@ pretrained_models/
 tmp/
 temp/
 *.tmp
+
+# Agent / tooling internals (not part of the research)
+.omc/
+.omo/
+.claude/
+.agents/
+.frontend-slides/
+skills-lock.json
+
+# Internal paper drafts and configs
+paper_configs_s4/
+docs/
