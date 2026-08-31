@@ -15,7 +15,7 @@ authors:
     given-names: Hoc
   - family-names: Nguyen
     given-names: Manh-Hung
-repository-code: "https://github.com/linh-vo/dapn"
+repository-code: "https://github.com/HuanLuongMinh/DAPN-for-VHR-Remote-Sensing-Segmentation"
 license: MIT
 preferred-citation:
   type: article
