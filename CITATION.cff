@@ -4,7 +4,7 @@ message: "If you use this software, please cite it using the metadata from this 
 type: software
 authors:
   - family-names: Luong
-    given-names: Cu
+    given-names: Minh-Huan
   - family-names: Vo
     given-names: Van-Linh
   - family-names: Phan
@@ -15,14 +15,14 @@ authors:
     given-names: Hoc
   - family-names: Nguyen
     given-names: Manh-Hung
-repository-code: "https://github.com/linh-vo/dapn"
+repository-code: "https://github.com/HuanLuongMinh/DAPN-for-VHR-Remote-Sensing-Segmentation"
 license: MIT
 preferred-citation:
   type: article
   title: "Regularising the Segmentation Feature Manifold: Unsupervised Anchor Learning for Very-High-Resolution Remote Sensing"
   authors:
     - family-names: Luong
-      given-names: Cu
+      given-names: Minh-Huan
     - family-names: Vo
       given-names: Van-Linh
     - family-names: Phan

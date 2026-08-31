@@ -35,7 +35,7 @@ dependencies = [
 ]
 
 [project.urls]
-Repository = "https://github.com/linh-vo/dapn"
+Repository = "https://github.com/HuanLuongMinh/DAPN-for-VHR-Remote-Sensing-Segmentation"
 
 [tool.setuptools.packages.find]
 include = ["mmseg*"]

@@ -152,7 +152,7 @@ class MyDAPNHead(DAPCNHeadMixin, BaseDecodeHead):
 ```bibtex
 @article{luong2026dapn,
   title={Regularising the Segmentation Feature Manifold: Unsupervised Anchor Learning for Very-High-Resolution Remote Sensing},
-  author={Luong, Cu and Vo, Van-Linh and Phan, Van-Ca and Truong, Ngoc-Son and Phan, Hoc and Nguyen, Manh-Hung},
+  author={Luong, Minh-Huan and Vo, Van-Linh and Phan, Van-Ca and Truong, Ngoc-Son and Phan, Hoc and Nguyen, Manh-Hung},
   journal={Preprint submitted to Elsevier},
   year={2026}
 }
