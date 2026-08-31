@@ -4,7 +4,7 @@ message: "If you use this software, please cite it using the metadata from this 
 type: software
 authors:
   - family-names: Luong
-    given-names: Cu
+    given-names: Minh-Huan
   - family-names: Vo
     given-names: Van-Linh
   - family-names: Phan
@@ -22,7 +22,7 @@ preferred-citation:
   title: "Regularising the Segmentation Feature Manifold: Unsupervised Anchor Learning for Very-High-Resolution Remote Sensing"
   authors:
     - family-names: Luong
-      given-names: Cu
+      given-names: Minh-Huan
     - family-names: Vo
       given-names: Van-Linh
     - family-names: Phan
