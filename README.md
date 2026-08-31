@@ -45,7 +45,7 @@ A plug-and-play decode-head mixin that couples over-parameterised, class-agnosti
 
 ```bash
 # Clone the repository
-git clone [https://github.com/HuanLuongMinh/DAPN-for-VHR-Remote-Sensing-Segmentation]
+git clone https://github.com/HuanLuongMinh/DAPN-for-VHR-Remote-Sensing-Segmentation
 cd dapn
 
 # Create and activate virtual environment
